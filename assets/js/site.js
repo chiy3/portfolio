@@ -35,16 +35,32 @@
   const ORDER = steps.filter(s => s.dataset.sl).map(s => layers.findIndex(l => l.dataset.sl === s.dataset.sl));
   const RX = 58, RZ = -36, TURN = 30, SPIN = 4, SWAY = 2.5, TWIST = 40, REACH = .5;
 
+  // Hero version: the spiral is one screen, and the project index beside it lights its layer.
+  const hero = !!section && section.classList.contains("hero4");
+  let hover = -1;
+  if (hero) section.querySelectorAll(".index a").forEach(a => {
+    const i = layers.findIndex(l => l.dataset.sl === a.dataset.sl);
+    const on = () => { hover = i; }, off = () => { if (hover === i) hover = -1; };
+    a.addEventListener("pointerenter", on); a.addEventListener("pointerleave", off);
+    a.addEventListener("focus", on); a.addEventListener("blur", off);
+  });
+
   let curStep = null;
   function frame(now) {
     if (!section) return;
     const r = section.getBoundingClientRect();
-    const p = clamp(-r.top / Math.max(1, section.offsetHeight - innerHeight), 0, 1);
-    // a little apart even at rest, so the first view already reads as a spiral
-    const open = .3 + .7 * smooth(clamp(p / .1, 0, 1)) * (1 - smooth(clamp((p - .93) / .07, 0, 1)));
-    const span = (p - .1) / .83 * ORDER.length;
-    const step = p < .1 ? -1 : p >= .93 ? ORDER.length : clamp(Math.floor(span), 0, ORDER.length - 1);
-    const focus = step >= 0 && step < ORDER.length ? ORDER[step] : -1;
+    let p, open, step, focus;
+    if (hero) {
+      p = clamp(-r.top / Math.max(1, r.height), 0, 1);
+      open = .45 + .4 * smooth(p); step = null; focus = hover;
+    } else {
+      p = clamp(-r.top / Math.max(1, section.offsetHeight - innerHeight), 0, 1);
+      // a little apart even at rest, so the first view already reads as a spiral
+      open = .3 + .7 * smooth(clamp(p / .1, 0, 1)) * (1 - smooth(clamp((p - .93) / .07, 0, 1)));
+      const span = (p - .1) / .83 * ORDER.length;
+      step = p < .1 ? -1 : p >= .93 ? ORDER.length : clamp(Math.floor(span), 0, ORDER.length - 1);
+      focus = step >= 0 && step < ORDER.length ? ORDER[step] : -1;
+    }
 
     // The camera: a gentle turn with the scroll, and a slow spin and sway of its own.
     const q = clamp((p - .04) / .92, 0, 1);
@@ -60,13 +76,13 @@
       el.classList.toggle("on", on);
       el.classList.toggle("dim", focus >= 0 && !on);
     });
-    if (step !== curStep) {
+    if (!hero && step !== curStep) {
       curStep = step;
       steps.forEach(s => { const on = +s.dataset.s === step; s.classList.toggle("on", on); s.toggleAttribute("inert", !on); });
     }
   }
   if (section) {
-    section.style.height = `${(ORDER.length + 2) * 100 + 40}vh`;
+    if (!hero) section.style.height = `${(ORDER.length + 2) * 100 + 40}vh`;
     if (still) {
       addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
     } else {
