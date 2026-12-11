@@ -108,3 +108,5 @@
 .sel.on .hs .st1 { animation-delay: .7s; } .sel.on .hs .st2 { animation-delay: .9s; } .sel.on .hs .st3 { animation-delay: 1.1s; }
 @keyframes starpop { to { transform: scale(1) rotate(18deg); } }
 @media (prefers-reduced-motion: reduce) { .hs .st { transform: none; } }
+/* the hero fills the first screen, so "All work" starts below the fold */
+.hero4.h-t .pin { min-height: calc(100svh - 52px); align-content: center; padding-block: clamp(2.5rem, 6vh, 4rem); }
