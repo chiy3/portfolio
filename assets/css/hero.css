@@ -110,3 +110,8 @@
 @media (prefers-reduced-motion: reduce) { .hs .st { transform: none; } }
 /* the hero fills the first screen, so "All work" starts below the fold */
 .hero4.h-t .pin { min-height: calc(100svh - 52px); align-content: center; padding-block: clamp(2.5rem, 6vh, 4rem); }
+/* line the headline up with the work cards below (same 1200px column) */
+.hero4.h-t .pin { max-width: 1200px; margin-inline: auto; }
+/* the background glow spans the full width, not just the narrower column */
+.hero4.h-t .pin::before { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+.hero4.h-t { overflow-x: clip; }

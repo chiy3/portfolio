@@ -5,7 +5,7 @@
   const box = el => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   const pad = () => parseFloat(getComputedStyle(h1).fontSize) * .05;
   let k = 0;
-  const park = () => { const b = box(words[0]); cur.style.transform = `translate(${b.x - 30}px, ${b.y + b.h + 10}px)`; };
+  const park = () => { const b = box(words[0]); cur.style.transform = `translate(-46px, ${b.y + b.h * .45}px)`; };
   park(); if (still) return;
   const step = () => {
     const w = words[k], b = box(w), p = pad();
